@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://imxgroupllc.com/sitemap.xml
