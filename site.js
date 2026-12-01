@@ -1,6 +1,7 @@
 /* IMX Group — interactions (replaces the original React runtime) */
 (function () {
   var EMAIL = 'info@imxgroupllc.com';
+  var FORM_TO = ['stevan.vukanic@imxgroupllc.com', 'niko.harvel@imxgroupllc.com', 'nick.dubak@imxgroupllc.com'];
   var PHONE_TEL = '+17084979201';
   var PHONE = '+1 708.497.9201';
   var page = document.body.getAttribute('data-page') || 'index';
@@ -182,10 +183,10 @@
       ready.innerHTML =
         '<p class="eyebrow">Ready to send</p>' +
         '<h2 class="mt-3 font-display text-3xl tracking-tight">Your note stays on this page until you send it.</h2>' +
-        '<p class="mt-4 text-ink/80">The note goes to the office at ' + EMAIL + '. Nothing is stored here — your email app sends it.</p>' +
-        '<p class="mt-4 text-sm text-ink/70">To ' + EMAIL + '<br>' + esc(d.name) + ' · ' + esc(d.interest) + '</p>' +
+        '<p class="mt-4 text-ink/80">The note goes to the office at ' + FORM_TO.join(', ') + '. Nothing is stored here — your email app sends it.</p>' +
+        '<p class="mt-4 text-sm text-ink/70">To ' + FORM_TO.join(', ') + '<br>' + esc(d.name) + ' · ' + esc(d.interest) + '</p>' +
         '<div class="mt-6 flex flex-col gap-3 sm:flex-row">' +
-        '<a class="btn btn-ink" href="mailto:' + EMAIL + '?subject=' + subject + '&body=' + body + '">Email this inquiry</a>' +
+        '<a class="btn btn-ink" href="mailto:' + FORM_TO.join(',') + '?subject=' + subject + '&body=' + body + '">Email this inquiry</a>' +
         '<button type="button" class="btn btn-line">Edit the note</button></div>';
       ready.querySelector('button').addEventListener('click', function () {
         ready.remove(); form.hidden = false;
