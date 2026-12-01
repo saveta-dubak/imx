@@ -1,7 +1,6 @@
 /* IMX Group — interactions (replaces the original React runtime) */
 (function () {
   var EMAIL = 'info@imxgroupllc.com';
-  var FORM_TO = ['stevan.vukanic@imxgroupllc.com', 'niko.harvel@imxgroupllc.com', 'nick.dubak@imxgroupllc.com'];
   var PHONE_TEL = '+17084979201';
   var PHONE = '+1 708.497.9201';
   var page = document.body.getAttribute('data-page') || 'index';
@@ -145,7 +144,6 @@
   var box = document.getElementById('inquiry');
   var form = box && box.querySelector('form');
   if (form) {
-    var data = null;
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -170,29 +168,36 @@
         form.insertBefore(p, form.firstChild);
         return;
       }
-      data = d;
-      var subject = encodeURIComponent('Project inquiry — ' + d.interest);
-      var body = encodeURIComponent([
-        'Name: ' + d.name, 'Email: ' + d.email, 'Phone: ' + (d.phone || '—'),
-        'Company: ' + (d.company || '—'), 'Interest: ' + d.interest,
-        'Where: ' + (d.where || '—'), '', d.message
-      ].join('\n'));
-      var ready = document.createElement('div');
-      ready.className = 'border border-ink/15 bg-stone p-6 md:p-8';
-      ready.setAttribute('role', 'status');
-      ready.innerHTML =
-        '<p class="eyebrow">Ready to send</p>' +
-        '<h2 class="mt-3 font-display text-3xl tracking-tight">Your note stays on this page until you send it.</h2>' +
-        '<p class="mt-4 text-ink/80">The note goes to the IMX office. Nothing is stored here — your email app sends it.</p>' +
-        '<p class="mt-4 text-sm text-ink/70">To the IMX office<br>' + esc(d.name) + ' · ' + esc(d.interest) + '</p>' +
-        '<div class="mt-6 flex flex-col gap-3 sm:flex-row">' +
-        '<a class="btn btn-ink" href="mailto:' + FORM_TO.join(',') + '?subject=' + subject + '&body=' + body + '">Email this inquiry</a>' +
-        '<button type="button" class="btn btn-line">Edit the note</button></div>';
-      ready.querySelector('button').addEventListener('click', function () {
-        ready.remove(); form.hidden = false;
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString()
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var done = document.createElement('div');
+        done.className = 'border border-ink/15 bg-stone p-6 md:p-8';
+        done.setAttribute('role', 'status');
+        done.innerHTML =
+          '<p class="eyebrow">Sent</p>' +
+          '<h2 class="mt-3 font-display text-3xl tracking-tight">Thank you, ' + esc(d.name) + '.</h2>' +
+          '<p class="mt-4 text-ink/80">Your inquiry is with the IMX office. Someone will reply to ' + esc(d.email) + ' soon.</p>' +
+          '<div class="mt-6"><button type="button" class="btn btn-line">Send another inquiry</button></div>';
+        done.querySelector('button').addEventListener('click', function () {
+          form.reset(); done.remove(); form.hidden = false;
+        });
+        form.hidden = true;
+        box.appendChild(done);
+      }).catch(function () {
+        var p = document.createElement('p');
+        p.setAttribute('role', 'alert');
+        p.className = 'border border-brass bg-stone px-4 py-3 text-sm';
+        p.textContent = 'The inquiry could not be sent. Please try again, or call ' + PHONE + '.';
+        form.insertBefore(p, form.firstChild);
+      }).then(function () {
+        btn.disabled = false; btn.textContent = 'Send inquiry';
       });
-      form.hidden = true;
-      box.appendChild(ready);
     });
   }
 })();
